@@ -84,4 +84,15 @@ export class ApiService {
   checkStatus(): Observable<any> {
     return this.http.get(`${this.baseUrl}/status/`);
   }
+
+  // --- PREGUNTAS ENVIADAS ---
+  sendPregunta(nuevaPregunta: any): Observable<any> {
+    const url = this.baseUrl.replace('/api', '/preguntar/');
+    const formData = new FormData();
+    formData.append('nombre_persona', nuevaPregunta.nombre_persona || 'Anónimo');
+    formData.append('pregunta', nuevaPregunta.pregunta);
+    formData.append('descripcion', nuevaPregunta.descripcion || '');
+    formData.append('website', nuevaPregunta.website || '');
+    return this.http.post<any>(url, formData);
+  }
 }

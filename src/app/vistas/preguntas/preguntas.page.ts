@@ -17,7 +17,6 @@ import {
 
 // Servicios y Navbar
 import { ApiService } from '../../servicios/api.service';
-import { supabase } from '../../supabase';
 import { CustomNavbarComponent } from '../../components/custom-navbar/custom-navbar.component';
 
 @Component({
@@ -83,28 +82,27 @@ export class PreguntasPage implements OnInit {
   /**
    * Envia la pregunta a Supabase
    */
-  async enviarPregunta() {
+  enviarPregunta() {
     if (this.nuevaPregunta.website !== '') return;
     if (this.nuevaPregunta.pregunta.length < 10) {
       alert("La pregunta debe tener al menos 10 caracteres.");
       return;
     }
 
-    try {
-      const { error } = await supabase
-        .from('preguntas_enviadas')
-        .insert([{
-          nombre_persona: this.nuevaPregunta.nombre_persona,
-          pregunta: this.nuevaPregunta.pregunta,
-          descripcion: this.nuevaPregunta.descripcion
-        }]);
-
-      if (error) throw error;
-      this.limpiarFormulario();
-      alert("Enviada con éxito.");
-    } catch (err: any) {
-      alert("Error: " + err.message);
-    }
+    this.apiService.sendPregunta(this.nuevaPregunta).subscribe({
+      next: (response) => {
+        if (response.success) {
+          this.limpiarFormulario();
+          alert(response.message.replace(/<[^>]*>?/gm, ''));
+        } else {
+          alert("Aviso: " + (response.message || "No se pudo enviar.").replace(/<[^>]*>?/gm, ''));
+        }
+      },
+      error: (err) => {
+        alert("Error de red o servidor. Intente nuevamente.");
+        console.error(err);
+      }
+    });
   }
 
   private limpiarFormulario() {
